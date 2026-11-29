@@ -16,9 +16,31 @@ Non si anticipa il codice prima della pubblicazione del video. Finché un video 
 
 Il repository evolve insieme al percorso video.
 
-Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 18 — Classi astratte, interfacce e double dispatch**.
+Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 19 — Disegnare le figure in una finestra Swing**.
 
-Video: [Java: classi astratte, interfacce e double dispatch con tre figure](https://www.youtube.com/watch?v=2m92CF6lgUY).
+Video: [Java: disegnare le figure in una finestra Swing con il double dispatch](https://www.youtube.com/watch?v=W5hEKr3y4pk).
+
+Riprendo le tre figure della lezione 18 e le disegno in una finestra, usando Swing, la libreria grafica inclusa nel JDK. La classe `Window` estende `JPanel`: riceve l'array `Shape[]`, imposta dimensione preferita (520×240) e sfondo bianco, e con il metodo statico `show` crea un `JFrame` che la contiene. Swing chiama `paintComponent` quando deve disegnare il pannello: lì creo uno `SwingPainter` attorno all'oggetto `Graphics` e chiamo `shape.draw(painter)` per ogni figura. `SwingPainter` implementa `Painter` con tre metodi: `fillPolygon` per il triangolo rosso, `fillOval` per il cerchio blu, `fillRect` per il quadrato verde.
+
+`Shape`, `Circle`, `Square`, `Triangle`, `Painter` e `ColoredPainter` sono identici alla lezione 18: per disegnare a video ho aggiunto due classi e una riga nel `main`, senza toccare le figure. Solo `Window` e `SwingPainter` usano `javax.swing` e `java.awt`.
+
+Esecuzione con **Java 25**, dalla radice del repository, su un computer con schermo:
+
+```text
+java linguaggio/src/Main.java
+```
+
+Il programma stampa in console `Colored circle`, `Colored square` e `Colored triangle`, poi apre la finestra «Forme» con triangolo, cerchio e quadrato. Chiudendo la finestra il programma termina.
+
+Nel video dico che `x` e `y` passati a `fillOval` sono il centro del cerchio: in realtà sono l'angolo in alto a sinistra del quadrato che lo contiene, come per `fillRect`. Per questo, con la stessa `y` e la stessa `size`, le tre figure risultano allineate. Nel filmato mostro `Window` e il `paint` del triangolo già scritti, e scrivo dal vivo quelli di cerchio e quadrato.
+
+Esercizio: aggiungi all'array un secondo cerchio in `x = 520` e allarga la dimensione preferita della finestra perché sia visibile. Nel video propongo anche un esercizio più impegnativo: portare in una finestra Swing il cursore mosso con le frecce della lezione 17.
+
+Riferimenti: [Think Java, capitolo 17](https://chrismayfield.github.io/ThinkJava2/ch17.html), che nel video tengo aperto: il libro disegna con `Canvas` e sottoclassi di `Polygon`, qui uso `JPanel` e il double dispatch. Documentazione: [JPanel](https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/javax/swing/JPanel.html) e [Graphics](https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/java/awt/Graphics.html).
+
+Per recuperare il codice della **lezione 18 — Classi astratte, interfacce e double dispatch**, consulta il commit [`da49961`](https://github.com/luca4j/curriculum/commit/da4996135040a10f50e7ff01daef6aeeede0a6b1).
+
+Video della lezione: [Java: classi astratte, interfacce e double dispatch con tre figure](https://www.youtube.com/watch?v=2m92CF6lgUY).
 
 Parto da tre classi vuote, `Circle`, `Square` e `Triangle`, e raccolgo ciò che hanno in comune in una classe `Shape` con `x`, `y`, `size` e un costruttore. Le tre figure la estendono con `extends` e passano i parametri al costruttore della classe base con `super`. L'interfaccia `Painter` dichiara un metodo `paint` per ogni figura; `ColoredPainter` la implementa e stampa una riga per ciascuna. Nel `main` metto le tre figure in un array `Shape[]` e, con un solo ciclo, chiamo `shape.draw(painter)`.
 

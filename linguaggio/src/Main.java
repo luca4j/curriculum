@@ -1,3 +1,6 @@
+import javax.swing.*;
+import java.awt.*;
+
 abstract class Shape {
     int x;
     int y;
@@ -64,17 +67,71 @@ class ColoredPainter implements Painter {
     }
 }
 
+class Window extends JPanel {
+    final Shape[] shapes;
+
+    Window(Shape[] shapes) {
+        this.shapes = shapes;
+        setPreferredSize(new Dimension(520, 240));
+        setBackground(Color.WHITE);
+    }
+
+    static void show(Shape[] shapes) {
+        JFrame frame = new JFrame("Forme");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.add(new Window(shapes));
+        frame.pack();
+        frame.setVisible(true);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Painter painter = new SwingPainter(g);
+        for (Shape shape : shapes) {
+            shape.draw(painter);
+        }
+    }
+}
+
+class SwingPainter implements Painter {
+    Graphics g;
+
+    SwingPainter(Graphics g) {
+        this.g = g;
+    }
+
+    public void paint(Circle shape) {
+        g.setColor(Color.BLUE);
+        g.fillOval(shape.x, shape.y, shape.size, shape.size);
+    }
+
+    public void paint(Square shape) {
+        g.setColor(Color.GREEN);
+        g.fillRect(shape.x, shape.y, shape.size, shape.size);
+    }
+
+    public void paint(Triangle shape) {
+        g.setColor(Color.RED);
+        int[] xs = {shape.x, shape.x + shape.size / 2, shape.x + shape.size};
+        int[] ys = {shape.y + shape.size, shape.y, shape.y + shape.size};
+        g.fillPolygon(xs, ys, 3);
+    }
+}
+
 public class Main {
     public static void main(String[] args) {
         Shape[] shapes = new Shape[3];
 
-        shapes[0] = new Circle(1, 1, 1);
-        shapes[1] = new Square(1, 1, 1);
-        shapes[2] = new Triangle(1, 1, 1);
+        shapes[0] = new Circle(200, 60, 120);
+        shapes[1] = new Square(360, 60, 120);
+        shapes[2] = new Triangle(40, 60, 120);
 
         Painter painter = new ColoredPainter();
         for (Shape shape : shapes) {
             shape.draw(painter);
         }
+
+        Window.show(shapes);
     }
 }
