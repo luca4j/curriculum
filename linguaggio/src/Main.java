@@ -1,56 +1,80 @@
-import java.util.Scanner;
+abstract class Shape {
+    int x;
+    int y;
+    int size;
 
-public class Main {
-    enum Direction {
-        UP, DOWN, LEFT, RIGHT
+    Shape(int x, int y, int size) {
+        this.x = x;
+        this.y = y;
+        this.size = size;
     }
 
-    public static void main(String[] args) throws Exception {
-        new ProcessBuilder("stty", "-icanon", "-echo").inheritIO().start().waitFor();
+    abstract void draw(Painter painter);
+}
 
-        int key;
-        int x = 2;
-        int y = 2;
-        int size = 5;
+class Circle extends Shape {
+    Circle(int x, int y, int size) {
+        super(x, y, size);
+    }
 
-        do {
-            System.out.println("\033[H\033[2J"); // clear
-            System.out.println("Muovi con le frecce, q per uscire");
+    void draw(Painter painter) {
+        painter.paint(this);
+    }
+}
 
-            for(int i = 0; i < size; i++) {
-                for(int j = 0; j < size; j++) {
-                    if(y == i && x == j) {
-                        System.out.print("@ ");
-                    }
-                    else {
-                        System.out.print(". ");
-                    }
-                }
-                System.out.println();
-            }
+class Square extends Shape {
+    Square(int x, int y, int size) {
+        super(x, y, size);
+    }
 
-            key = System.in.read();
+    void draw(Painter painter) {
+        painter.paint(this);
+    }
+}
 
-            Direction direction = switch (key) {
-                case 'A' -> Direction.DOWN;
-                case 'B' -> Direction.UP;
-                case 'C' -> Direction.RIGHT;
-                case 'D' -> Direction.LEFT;
-                default -> null;
-            };
+class Triangle extends Shape {
+    Triangle(int x, int y, int size) {
+        super(x, y, size);
+    }
 
-            if(direction != null) {
-                switch(direction) {
-                    case UP -> y++;
-                    case DOWN -> y--;
-                    case LEFT -> x--;
-                    case RIGHT -> x++;
-                }
-                x = Math.floorMod(x, size);
-                y = Math.floorMod(y, size);
-            }
-        } while('q' != key);
+    void draw(Painter painter) {
+        painter.paint(this);
+    }
+}
 
-        new ProcessBuilder("stty", "sane").inheritIO().start().waitFor();
+interface Painter {
+    void paint(Circle circle);
+
+    void paint(Square square);
+
+    void paint(Triangle triangle);
+}
+
+class ColoredPainter implements Painter {
+    public void paint(Circle circle) {
+        System.out.println("Colored circle");
+    }
+
+    public void paint(Square square) {
+        System.out.println("Colored square");
+    }
+
+    public void paint(Triangle triangle) {
+        System.out.println("Colored triangle");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Shape[] shapes = new Shape[3];
+
+        shapes[0] = new Circle(1, 1, 1);
+        shapes[1] = new Square(1, 1, 1);
+        shapes[2] = new Triangle(1, 1, 1);
+
+        Painter painter = new ColoredPainter();
+        for (Shape shape : shapes) {
+            shape.draw(painter);
+        }
     }
 }

@@ -16,9 +16,39 @@ Non si anticipa il codice prima della pubblicazione del video. Finché un video 
 
 Il repository evolve insieme al percorso video.
 
-Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 17 — Gli enum e un cursore da muovere con le frecce**.
+Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 18 — Classi astratte, interfacce e double dispatch**.
 
-Video: [Java: gli enum e un cursore da muovere con le frecce](https://www.youtube.com/watch?v=T6TQApqJCYg).
+Video: [Java: classi astratte, interfacce e double dispatch con tre figure](https://www.youtube.com/watch?v=2m92CF6lgUY).
+
+Parto da tre classi vuote, `Circle`, `Square` e `Triangle`, e raccolgo ciò che hanno in comune in una classe `Shape` con `x`, `y`, `size` e un costruttore. Le tre figure la estendono con `extends` e passano i parametri al costruttore della classe base con `super`. L'interfaccia `Painter` dichiara un metodo `paint` per ogni figura; `ColoredPainter` la implementa e stampa una riga per ciascuna. Nel `main` metto le tre figure in un array `Shape[]` e, con un solo ciclo, chiamo `shape.draw(painter)`.
+
+Esecuzione con **Java 25**, dalla radice del repository:
+
+```text
+java linguaggio/src/Main.java
+```
+
+Il programma stampa:
+
+```text
+Colored circle
+Colored square
+Colored triangle
+```
+
+Nel video scrivo prima `draw` dentro `Shape`, con `painter.paint(this)`: non compila. Dentro `Shape` il tipo di `this` è `Shape`, e `Painter` ha un `paint` per `Circle`, uno per `Square` e uno per `Triangle`, ma nessuno per `Shape`. Per questo `draw` diventa `abstract` in `Shape`, che a sua volta diventa una classe astratta, e ogni figura lo implementa con la stessa riga. Il codice è identico nelle tre classi, ma in `Circle` il tipo di `this` è `Circle`, e il compilatore può scegliere `paint(Circle)`.
+
+È il meccanismo chiamato double dispatch, alla base del pattern Visitor. Le scelte fatte in esecuzione sono due: `shape.draw(painter)` esegue il `draw` della figura reale, e `painter.paint(this)` esegue il `paint` del painter reale. Quale dei tre `paint` chiamare, invece, lo decide il compilatore dal tipo di `this`.
+
+Conservo il sorgente registrato. Le coordinate e la dimensione valgono `1` per tutte le figure e non vengono ancora usate: `ColoredPainter` stampa soltanto il nome della figura, senza colori e senza disegnare.
+
+Esercizio: scrivi una seconda classe che implementa `Painter`, per esempio `OutlinePainter`, che stampa `Outlined circle`, `Outlined square` e `Outlined triangle`. Usala nel `main` al posto di `ColoredPainter`, senza modificare `Shape` e le tre figure.
+
+Riferimenti: [Think Java, capitolo 14](https://chrismayfield.github.io/ThinkJava2/ch14.html) per `extends` e `super`, e [capitolo 17](https://chrismayfield.github.io/ThinkJava2/ch17.html), che nel video tengo aperto: il libro parte dalla classe `Polygon` di `java.awt` e non usa il double dispatch. Per il meccanismo: [Visitor and Double Dispatch](https://refactoring.guru/design-patterns/visitor-double-dispatch), in inglese e in pseudocodice, con un esempio sulle figure.
+
+Per recuperare il codice della **lezione 17 — Gli enum e un cursore da muovere con le frecce**, consulta il commit [`8ccb8f1`](https://github.com/luca4j/curriculum/commit/8ccb8f1186198900a5a7e62126b737d53426f5d8).
+
+Video della lezione: [Java: gli enum e un cursore da muovere con le frecce](https://www.youtube.com/watch?v=T6TQApqJCYg).
 
 Definisco un tipo enumerato `Direction` con quattro valori: `UP`, `DOWN`, `LEFT` e `RIGHT`. Leggo un tasto alla volta con `System.in.read()`, lo trasformo in una `Direction` con uno `switch` usato come espressione e, con un secondo `switch`, sposto un cursore `@` su una griglia 5×5 stampata nel terminale. `Math.floorMod` tiene le coordinate fra 0 e 4: attraversando un bordo il cursore rientra dal lato opposto. Il ciclo `do while` ridisegna la griglia finché non premo `q`.
 
