@@ -1,70 +1,30 @@
 import javax.swing.*;
 import java.awt.*;
 
-abstract class Shape {
-    int x;
-    int y;
-    int size;
-
-    Shape(int x, int y, int size) {
-        this.x = x;
-        this.y = y;
-        this.size = size;
-    }
-
-    abstract void draw(Painter painter);
+sealed interface Shape permits Circle, Square, Triangle{
+    void draw(Painter painter);
 }
 
-class Circle extends Shape {
-    Circle(int x, int y, int size) {
-        super(x, y, size);
-    }
-
-    void draw(Painter painter) {
+record Circle(int x, int y, int size) implements Shape {
+    public void draw(Painter painter) {
         painter.paint(this);
     }
 }
 
-class Square extends Shape {
-    Square(int x, int y, int size) {
-        super(x, y, size);
-    }
-
-    void draw(Painter painter) {
+record Square(int x, int y, int size) implements Shape {
+    public void draw(Painter painter) {
         painter.paint(this);
     }
 }
 
-class Triangle extends Shape {
-    Triangle(int x, int y, int size) {
-        super(x, y, size);
-    }
-
-    void draw(Painter painter) {
+record Triangle(int x, int y, int size) implements Shape {
+    public void draw(Painter painter) {
         painter.paint(this);
     }
 }
 
 interface Painter {
-    void paint(Circle circle);
-
-    void paint(Square square);
-
-    void paint(Triangle triangle);
-}
-
-class ColoredPainter implements Painter {
-    public void paint(Circle circle) {
-        System.out.println("Colored circle");
-    }
-
-    public void paint(Square square) {
-        System.out.println("Colored square");
-    }
-
-    public void paint(Triangle triangle) {
-        System.out.println("Colored triangle");
-    }
+    void paint(Shape shape);
 }
 
 class Window extends JPanel {
@@ -101,21 +61,41 @@ class SwingPainter implements Painter {
         this.g = g;
     }
 
-    public void paint(Circle shape) {
-        g.setColor(Color.BLUE);
-        g.fillOval(shape.x, shape.y, shape.size, shape.size);
+    @Override
+    public void paint(Shape shape) {
+        switch (shape) {
+            case Circle(int x, int y, int size) -> {
+                g.setColor(Color.BLUE);
+                g.fillOval(x, y, size, size);
+            }
+            case Square(int x, int y, int size) -> {
+                g.setColor(Color.RED);
+                g.fillRect(x, y, size, size);
+            }
+            case Triangle(int x, int y, int size) -> {
+                g.setColor(Color.GREEN);
+                int[] xs = {x, x + size / 2, x + size};
+                int[] ys = {y + size, y, y + size};
+                g.fillPolygon(xs, ys, 3);
+            }
+        }
     }
+}
 
-    public void paint(Square shape) {
-        g.setColor(Color.GREEN);
-        g.fillRect(shape.x, shape.y, shape.size, shape.size);
-    }
-
-    public void paint(Triangle shape) {
-        g.setColor(Color.RED);
-        int[] xs = {shape.x, shape.x + shape.size / 2, shape.x + shape.size};
-        int[] ys = {shape.y + shape.size, shape.y, shape.y + shape.size};
-        g.fillPolygon(xs, ys, 3);
+class ColoredPainter implements Painter {
+    @Override
+    public void paint(Shape shape) {
+        switch (shape) {
+            case Circle(int x, int y, int size) -> {
+                System.out.println("Circle");
+            }
+            case Square(int x, int y, int size) -> {
+                System.out.println("Square");
+            }
+            case Triangle(int x, int y, int size) -> {
+                System.out.println("Triangle");
+            }
+        }
     }
 }
 

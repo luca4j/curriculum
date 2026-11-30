@@ -16,9 +16,31 @@ Non si anticipa il codice prima della pubblicazione del video. Finché un video 
 
 Il repository evolve insieme al percorso video.
 
-Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 19 — Disegnare le figure in una finestra Swing**.
+Il file `linguaggio/src/Main.java` presente su `main` corrisponde alla **lezione 20 — Sealed interface, record e switch con pattern matching**.
 
-Video: [Java: disegnare le figure in una finestra Swing con il double dispatch](https://www.youtube.com/watch?v=W5hEKr3y4pk).
+Video: [Java: sealed interface, record e switch con pattern matching](https://www.youtube.com/watch?v=5_mHJ2twTEk).
+
+È l'ultima lezione della serie sul linguaggio. Riscrivo il programma delle figure della lezione 19 con tre costrutti più recenti. `Shape` diventa una `sealed interface` con `permits Circle, Square, Triangle`: la gerarchia è chiusa e nessun'altra classe può implementarla. `Circle`, `Square` e `Triangle` diventano `record` con i componenti `x`, `y` e `size`: campi, costruttore e metodi di accesso li genera il compilatore. L'interfaccia `Painter` si riduce a un solo metodo `paint(Shape shape)`; ogni painter distingue le figure con uno `switch` e i record pattern, per esempio `case Circle(int x, int y, int size)`, che estraggono direttamente i componenti.
+
+Le figure conservano `draw(Painter painter)`, che chiama `painter.paint(this)`: il painter si sceglie ancora in esecuzione, ma la scelta della figura passa dall'overloading allo `switch`. Poiché la gerarchia è chiusa, lo `switch` deve coprire tutte le figure: nel video tolgo il ramo del triangolo e il compilatore segnala che lo `switch` non copre tutti i valori possibili. `Window` resta identica alla lezione 19.
+
+Esecuzione con **Java 25**, dalla radice del repository, su un computer con schermo:
+
+```text
+java linguaggio/src/Main.java
+```
+
+Il programma stampa in console `Circle`, `Square` e `Triangle`, poi apre la finestra «Forme» con triangolo verde, cerchio blu e quadrato rosso. Chiudendo la finestra il programma termina.
+
+Nel video dico che questa sintassi è possibile solo da Java 25. In realtà i record sono definitivi da Java 16, le sealed interface da Java 17, lo `switch` con pattern matching e i record pattern da Java 21. Il programma funziona quindi anche con Java 21.
+
+Esercizio: aggiungi un record `Rectangle(int x, int y, int width, int height)` che implementa `Shape` e inseriscilo in `permits`. Osserva quali `switch` il compilatore segnala come incompleti e completa i due painter.
+
+Riferimenti: [Pattern Matching with switch](https://docs.oracle.com/en/java/javase/25/language/pattern-matching-switch.html), che nel video tengo aperto, [Sealed Classes and Interfaces](https://docs.oracle.com/en/java/javase/25/language/sealed-classes-and-interfaces.html), [Record Classes](https://docs.oracle.com/en/java/javase/25/language/records.html) e [Record Patterns](https://docs.oracle.com/en/java/javase/25/language/record-patterns.html).
+
+Per recuperare il codice della **lezione 19 — Disegnare le figure in una finestra Swing**, consulta il commit [`03643a6`](https://github.com/luca4j/curriculum/commit/03643a6b6807ce369080e53212c7d5391656b5b6).
+
+Video della lezione: [Java: disegnare le figure in una finestra Swing con il double dispatch](https://www.youtube.com/watch?v=W5hEKr3y4pk).
 
 Riprendo le tre figure della lezione 18 e le disegno in una finestra, usando Swing, la libreria grafica inclusa nel JDK. La classe `Window` estende `JPanel`: riceve l'array `Shape[]`, imposta dimensione preferita (520×240) e sfondo bianco, e con il metodo statico `show` crea un `JFrame` che la contiene. Swing chiama `paintComponent` quando deve disegnare il pannello: lì creo uno `SwingPainter` attorno all'oggetto `Graphics` e chiamo `shape.draw(painter)` per ogni figura. `SwingPainter` implementa `Painter` con tre metodi: `fillPolygon` per il triangolo rosso, `fillOval` per il cerchio blu, `fillRect` per il quadrato verde.
 
